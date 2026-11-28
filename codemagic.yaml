@@ -1,0 +1,65 @@
+# Cloud builds for the Nextute Play Store and App Store apps.
+# Connect this repository in https://codemagic.io, then start a workflow.
+# Setup steps are in PUBLISHING.md.
+workflows:
+  android-release:
+    name: Nextute – Android (Google Play)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      node: 20
+      java: 17
+      android_signing:
+        - nextute_upload_key          # keystore reference name you create in Codemagic
+    scripts:
+      - name: Build web app and create Android project
+        script: bash scripts/native-setup.sh android
+      - name: Build signed release bundle (.aab)
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      email:
+        recipients:
+          - admin@nextute.com
+    # After your first manual upload in Play Console you can enable automatic uploads:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
+    #     submit_as_draft: true
+
+  ios-release:
+    name: Nextute – iOS (App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: Nextute App Store Connect   # API key name you add in Codemagic
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.nextute.app
+    scripts:
+      - name: Build web app and create iOS project
+        script: bash scripts/native-setup.sh ios
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Build .ipa
+        script: |
+          xcode-project build-ipa \
+            --workspace ios/App/App.xcworkspace \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      email:
+        recipients:
+          - admin@nextute.com
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
