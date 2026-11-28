@@ -20,7 +20,8 @@ workflows:
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease
     artifacts:
-      - android/app/build/outputs/bundle/release/*.aab      - android/app/build/outputs/apk/release/*.apk           
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/release/*.apk
     publishing:
       email:
         recipients:
