@@ -1,8 +1,8 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart' show LaunchMode;
+import 'package:supabase_flutter/supabase_flutter.dart' show OAuthProvider;
+import 'package:url_launcher/url_launcher.dart' show LaunchMode, launchUrl;
 
 import '../config.dart';
 
@@ -82,11 +82,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _google() async {
     setState(() => _busy = true);
     try {
-      await supa.auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: AppConfig.authRedirect,
-        authScreenLaunchMode: LaunchMode.externalApplication,
-      );
+            final res = await supa.auth.getOAuthSignInUrl(provider: OAuthProvider.google, redirectTo: AppConfig.authRedirect);
+      await launchUrl(Uri.parse(res.url), mode: LaunchMode.externalApplication);
     } catch (e) {
       if (mounted) toast(context, errMsg(e), error: true);
     }
