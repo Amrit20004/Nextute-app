@@ -82,7 +82,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _google() async {
     setState(() => _busy = true);
     try {
-            final res = await supa.auth.getOAuthSignInUrl(provider: OAuthProvider.google, redirectTo: AppConfig.authRedirect);
+      // Core GoTrue call (no extension needed): get Google's sign-in URL, open it in the browser.
+      // The app comes back via the com.nextute.app://auth-callback deep link.
+      final res = await supa.auth.getOAuthSignInUrl(provider: OAuthProvider.google, redirectTo: AppConfig.authRedirect);
       await launchUrl(Uri.parse(res.url), mode: LaunchMode.externalApplication);
     } catch (e) {
       if (mounted) toast(context, errMsg(e), error: true);
