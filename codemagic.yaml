@@ -32,6 +32,36 @@ workflows:
     #     track: internal
     #     submit_as_draft: true
 
+  # ---------------- Flutter app (v2) ----------------
+  # Code lives in the flutter_app/ folder. Same package (com.nextute.app) and same keystore,
+  # so this build installs as an update over the current app. Version codes start at 100+.
+  flutter-android:
+    name: Nextute Flutter – Android
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: flutter_app
+    environment:
+      flutter: stable
+      java: 17
+      android_signing:
+        - nextute_upload_key
+    scripts:
+      - name: Create Android project and apply Nextute settings
+        script: bash scripts/prepare_android.sh
+      - name: Build signed AAB and APK
+        script: |
+          flutter build appbundle --release --build-number=$((100 + BUILD_NUMBER))
+          flutter build apk --release --build-number=$((100 + BUILD_NUMBER))
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+      - flutter_app/build/app/outputs/bundle/release/*.aab
+      - flutter_app/build/app/outputs/flutter-apk/*.apk
+    publishing:
+      email:
+        recipients:
+          - admin@nextute.com
+
   ios-release:
     name: Nextute – iOS (App Store)
     instance_type: mac_mini_m2
