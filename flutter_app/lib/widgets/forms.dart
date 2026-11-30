@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -176,11 +176,20 @@ class PickedFile {
   final String path;
 }
 
-Future<PickedFile?> pickFile({FileType type = FileType.any, List<String>? ext}) async {
-  final r = await FilePicker.platform.pickFiles(type: ext != null ? FileType.custom : type, allowedExtensions: ext);
-  final f = r?.files.single;
-  if (f == null || f.path == null) return null;
-  return PickedFile(f.name, f.size, f.path!);
+enum PickKind { any, image, video }
+
+/// Opens the system file chooser (file_selector, maintained by the Flutter team).
+Future<PickedFile?> pickFile({PickKind kind = PickKind.any, List<String>? ext}) async {
+  final groups = ext != null
+      ? [XTypeGroup(label: 'Files', extensions: ext)]
+      : kind == PickKind.image
+          ? [const XTypeGroup(label: 'Images', mimeTypes: ['image/*'])]
+          : kind == PickKind.video
+              ? [const XTypeGroup(label: 'Videos', mimeTypes: ['video/*'])]
+              : <XTypeGroup>[];
+  final f = await openFile(acceptedTypeGroups: groups);
+  if (f == null) return null;
+  return PickedFile(f.name, await f.length(), f.path);
 }
 
 /// Uploads to `<folder>/<timestamp>-<clean name>` like uploadFile() on the website. Returns the path.
@@ -195,7 +204,7 @@ Future<String> uploadPicked(String bucket, String folder, PickedFile file) async
 /// Pick an image and upload it to the public `media` bucket. Returns its public URL.
 Future<String?> pickAndUploadImage(BuildContext context) async {
   try {
-    final f = await pickFile(type: FileType.image);
+    final f = await pickFile(kind: PickKind.image);
     if (f == null) return null;
     final path = await uploadPicked('media', supa.auth.currentUser!.id, f);
     return supa.storage.from('media').getPublicUrl(path);
