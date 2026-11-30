@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart' show FileType;
 import 'package:flutter/material.dart';
 
 import '../../config.dart';
@@ -706,7 +705,7 @@ class _UploadFormState extends State<UploadForm> {
             OutlinedButton.icon(
               onPressed: () async {
                 final f = await pickFile(
-                  type: widget.lecture ? FileType.video : FileType.any,
+                  kind: widget.lecture ? PickKind.video : PickKind.any,
                   ext: widget.lecture ? null : const ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'ppt', 'pptx'],
                 );
                 if (f != null) setState(() => _file = f);
